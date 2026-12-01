@@ -27,7 +27,9 @@ module Authlogic
 
     class << self
       # @api private
+      # @raise [ParseError] if `string` cannot be parsed
       def parse(string)
+        validate_string(string)
         parts = string.split(DELIMITER)
         unless (1..3).cover?(parts.length)
           raise ParseError, format("Expected 1..3 parts, got %d", parts.length)
@@ -38,11 +40,25 @@ module Authlogic
       private
 
       # @api private
+      # @raise [ParseError] unless `value` is a String that can be split
+      def validate_string(value)
+        unless value.is_a?(::String)
+          raise ParseError, format("Expected a String, got %s", value.class)
+        end
+        return if value.encoding.ascii_compatible? && value.valid_encoding?
+        raise ParseError, format(
+          "Expected valid bytes in an ASCII-compatible encoding, got %s%s",
+          value.valid_encoding? ? "" : "invalid ",
+          value.encoding
+        )
+      end
+
+      # @api private
       def parse_time(string)
         return if string.nil?
         ::Time.parse(string)
-      rescue ::ArgumentError => e
-        raise ParseError, format("Found cookie, cannot parse remember_me_until: #{e}")
+      rescue ::ArgumentError, ::RangeError => e
+        raise ParseError, "Found cookie, cannot parse remember_me_until: #{e}"
       end
     end
 

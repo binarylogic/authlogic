@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## Unreleased
 
+- Breaking Changes
+  - None
+- Added
+  - None
+- Fixed
+  - [#786](https://github.com/binarylogic/authlogic/pull/786) - A
+    credentials cookie (`cookie_key`, `user_credentials` by default) that
+    cannot be parsed is treated as no cookie, instead of raising an
+    `ArgumentError`, `RangeError` or `Authlogic::CookieCredentials::ParseError`
+    from `UserSession.find`
+
 ## 6.6.1 (2026-02-09)
 
 - Breaking Changes
