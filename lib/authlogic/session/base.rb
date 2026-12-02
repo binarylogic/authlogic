@@ -1662,8 +1662,13 @@ module Authlogic
       # Look in the `cookie_jar`, find the cookie that contains authlogic
       # credentials (`cookie_key`).
       #
+      # A cookie that cannot be parsed is treated as no cookie. The client
+      # controls the cookie's value, so raising here would turn every request
+      # that carries it into an error until the cookie is cleared or expires.
+      #
       # @api private
-      # @return ::Authlogic::CookieCredentials or if no cookie is found, nil
+      # @return ::Authlogic::CookieCredentials or if no cookie is found, or it
+      #   cannot be parsed, nil
       def cookie_credentials
         return unless cookie_enabled?
 
@@ -1671,6 +1676,8 @@ module Authlogic
         unless cookie_value.nil?
           ::Authlogic::CookieCredentials.parse(cookie_value)
         end
+      rescue ::Authlogic::CookieCredentials::ParseError
+        nil
       end
 
       def cookie_enabled?

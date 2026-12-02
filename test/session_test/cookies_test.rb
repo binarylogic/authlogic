@@ -159,6 +159,29 @@ module SessionTest
         refute UserSession.find
       end
 
+      def test_persist_persist_by_cookie_with_unparseable_cookie
+        [
+          "",
+          "a::b::c::d",
+          "token::1::never",
+          "token::1::%",
+          "token::1::9999999999:00",
+          (+"token::1::\xFF").force_encoding(Encoding::UTF_8),
+          %w[token 1]
+        ].each do |value|
+          controller.cookies["user_credentials"] = value
+          refute UserSession.find, "Expected no session for #{value.inspect}"
+        end
+      end
+
+      def test_persist_persist_by_session_with_unparseable_cookie
+        ben = users(:ben)
+        set_session_for(ben)
+        controller.cookies["user_credentials"] = "token::1::never"
+        assert session = UserSession.find
+        assert_equal ben, session.record
+      end
+
       def test_remember_me_expired
         ben = users(:ben)
         session = UserSession.new(ben)
